@@ -82,6 +82,13 @@ sudo apt-get install portaudio19-dev python3-pyaudio
 **On Windows:**
 - No additional system packages needed
 
+**Note for Python 3.13+ users:**
+If you encounter build errors with numpy, install setuptools first:
+```bash
+pip install --upgrade setuptools
+pip install -r requirements.txt
+```
+
 #### Step 3: Install Python Dependencies
 
 ```bash
@@ -92,6 +99,15 @@ pip install -r requirements.txt
 Or install manually:
 ```bash
 pip install pyaudio numpy
+```
+
+**If you get errors on Windows with Python 3.13:**
+```bash
+# First install setuptools
+pip install --upgrade setuptools
+
+# Then install dependencies
+pip install -r requirements.txt
 ```
 
 #### Step 4: Run the Receiver
@@ -244,6 +260,16 @@ pip install pyaudio
 # On Windows
 pip install pipwin
 pipwin install pyaudio
+```
+
+**Problem: "Cannot import 'setuptools.build_meta'" (Python 3.13+)**
+This happens when numpy tries to build from source without setuptools:
+```bash
+# Solution: Install setuptools first
+pip install --upgrade setuptools
+
+# Then install requirements
+pip install -r requirements.txt
 ```
 
 **Problem: "Error initializing audio"**
