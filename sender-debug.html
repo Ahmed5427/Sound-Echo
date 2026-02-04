@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Sound Beacon Controller - DEBUG</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: white;
+        }
+
+        .container {
+            max-width: 500px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 2em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .subtitle {
+            text-align: center;
+            font-size: 0.9em;
+            opacity: 0.8;
+            margin-bottom: 30px;
+        }
+
+        .debug-badge {
+            background: #ff6b6b;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 0.7em;
+            font-weight: bold;
+            display: inline-block;
+            margin-bottom: 10px;
+        }
+
+        .button-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .beacon-button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 15px;
+            padding: 25px;
+            font-size: 1.3em;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            font-weight: 600;
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .beacon-button:active {
+            transform: scale(0.95);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+
+        .beacon-button.sending {
+            animation: pulse 0.5s ease-in-out;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        #status {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.95em;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 15px;
+        }
+
+        .status-idle {
+            opacity: 0.7;
+        }
+
+        .status-active {
+            color: #4ade80;
+            font-weight: 600;
+        }
+
+        .debug-log {
+            background: rgba(0,0,0,0.5);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            max-height: 200px;
+            overflow-y: auto;
+            font-size: 0.8em;
+            font-family: 'Courier New', monospace;
+        }
+
+        .debug-log div {
+            margin: 5px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            padding: 5px 0;
+        }
+
+        .debug-log .error {
+            color: #ff6b6b;
+        }
+
+        .debug-log .success {
+            color: #4ade80;
+        }
+
+        .debug-log .info {
+            color: #60a5fa;
+        }
+
+        .test-button {
+            background: #10b981;
+            border: none;
+            border-radius: 10px;
+            padding: 15px;
+            color: white;
+            font-size: 1em;
+            font-weight: 600;
+            width: 100%;
+            cursor: pointer;
+            margin-bottom: 15px;
+        }
+
+        .info-box {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 10px;
+            padding: 15px;
+            font-size: 0.85em;
+            line-height: 1.6;
+        }
+
+        .info-box h3 {
+            margin-bottom: 10px;
+            font-size: 1em;
+        }
+
+        .info-box ul {
+            padding-left: 20px;
+        }
+
+        .info-box li {
+            margin: 5px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔊 Sound Beacon Controller</h1>
+        <div class="debug-badge">DEBUG MODE</div>
+        <p class="subtitle">Control your laptop with ultrasonic sound waves</p>
+
+        <button class="test-button" onclick="runDiagnostics()">
+            🔧 RUN DIAGNOSTICS
+        </button>
+
+        <div id="debug-log" class="debug-log">
+            <div class="info">⏳ Waiting for diagnostics...</div>
+        </div>
+
+        <div class="button-grid">
+            <button class="beacon-button" onclick="sendCommand(1)">
+                <span>📱</span>
+                <span>Open Calculator</span>
+            </button>
+            <button class="beacon-button" onclick="sendCommand(2)">
+                <span>📝</span>
+                <span>Open Notepad</span>
+            </button>
+            <button class="beacon-button" onclick="sendCommand(3)">
+                <span>🌐</span>
+                <span>Open Browser</span>
+            </button>
+            <button class="beacon-button" onclick="sendCommand(4)">
+                <span>📁</span>
+                <span>Open Files</span>
+            </button>
+        </div>
+
+        <div id="status" class="status-idle">
+            Tap a button to send a command
+        </div>
+
+        <div class="info-box">
+            <h3>🐛 Debug Info:</h3>
+            <ul>
+                <li>This version shows detailed logs</li>
+                <li>Click "RUN DIAGNOSTICS" first</li>
+                <li>Check the log window for errors</li>
+                <li>Phone volume should be at MAXIMUM</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        // Audio configuration
+        const SAMPLE_RATE = 44100;
+        const FREQ_ZERO = 18000;  // 18 kHz for binary 0
+        const FREQ_ONE = 19000;   // 19 kHz for binary 1
+        const BIT_DURATION = 0.05; // 50ms per bit
+        const SILENCE_DURATION = 0.1; // 100ms silence between bits
+
+        // Protocol markers
+        const START_MARKER = '10101010';
+        const END_MARKER = '01010101';
+
+        // Command definitions (8-bit)
+        const COMMANDS = {
+            1: '00000001', // Calculator
+            2: '00000010', // Notepad
+            3: '00000011', // Browser
+            4: '00000100'  // Files
+        };
+
+        let audioContext = null;
+        let isSending = false;
+        let logMessages = [];
+
+        // Debug logging function
+        function addLog(message, type = 'info') {
+            const timestamp = new Date().toLocaleTimeString();
+            logMessages.push({ timestamp, message, type });
+
+            // Keep only last 20 messages
+            if (logMessages.length > 20) {
+                logMessages.shift();
+            }
+
+            updateLogDisplay();
+            console.log(`[${timestamp}] ${message}`);
+        }
+
+        function updateLogDisplay() {
+            const logDiv = document.getElementById('debug-log');
+            logDiv.innerHTML = logMessages.map(log =>
+                `<div class="${log.type}">[${log.timestamp}] ${log.message}</div>`
+            ).join('');
+            logDiv.scrollTop = logDiv.scrollHeight;
+        }
+
+        // Run comprehensive diagnostics
+        async function runDiagnostics() {
+            addLog('🔍 Starting diagnostics...', 'info');
+
+            // Check 1: Browser support
+            addLog('Checking browser support...', 'info');
+            const AudioContext = window.AudioContext || window.webkitAudioContext;
+            if (!AudioContext) {
+                addLog('❌ ERROR: Web Audio API not supported!', 'error');
+                addLog('Try using Chrome or Safari', 'error');
+                return;
+            }
+            addLog('✅ Web Audio API supported', 'success');
+
+            // Check 2: User agent
+            addLog(`Browser: ${navigator.userAgent.split(' ').pop()}`, 'info');
+
+            // Check 3: Screen size
+            addLog(`Screen: ${window.innerWidth}x${window.innerHeight}`, 'info');
+
+            // Check 4: Initialize audio context
+            try {
+                addLog('Initializing audio context...', 'info');
+                if (!audioContext) {
+                    audioContext = new AudioContext();
+                }
+                addLog(`✅ Audio context created (state: ${audioContext.state})`, 'success');
+                addLog(`Sample rate: ${audioContext.sampleRate} Hz`, 'info');
+
+                // Try to resume if suspended
+                if (audioContext.state === 'suspended') {
+                    addLog('Audio context suspended, attempting to resume...', 'info');
+                    await audioContext.resume();
+                    addLog(`✅ Audio context resumed (state: ${audioContext.state})`, 'success');
+                }
+
+            } catch (error) {
+                addLog(`❌ ERROR creating audio context: ${error.message}`, 'error');
+                return;
+            }
+
+            // Check 5: Test tone generation
+            try {
+                addLog('Testing tone generation...', 'info');
+                const testOsc = audioContext.createOscillator();
+                const testGain = audioContext.createGain();
+
+                testOsc.frequency.value = 1000; // Audible 1kHz test tone
+                testGain.gain.value = 0.1; // Low volume
+
+                testOsc.connect(testGain);
+                testGain.connect(audioContext.destination);
+
+                const now = audioContext.currentTime;
+                testOsc.start(now);
+                testOsc.stop(now + 0.2); // 200ms beep
+
+                addLog('✅ Test tone generated (you should hear a beep)', 'success');
+
+                // Wait for beep to finish
+                await new Promise(resolve => setTimeout(resolve, 300));
+
+            } catch (error) {
+                addLog(`❌ ERROR generating test tone: ${error.message}`, 'error');
+                return;
+            }
+
+            // Check 6: Frequency capabilities
+            addLog('Checking frequency capabilities...', 'info');
+            addLog(`Target frequencies: ${FREQ_ZERO}Hz and ${FREQ_ONE}Hz`, 'info');
+            if (audioContext.sampleRate < 40000) {
+                addLog(`⚠️ WARNING: Sample rate ${audioContext.sampleRate}Hz may be too low`, 'error');
+            } else {
+                addLog(`✅ Sample rate adequate for ultrasonic`, 'success');
+            }
+
+            // All checks passed
+            addLog('🎉 All diagnostics passed!', 'success');
+            addLog('Try sending a command now', 'success');
+        }
+
+        // Initialize audio context on first user interaction
+        function initAudioContext() {
+            try {
+                if (!audioContext) {
+                    audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                    addLog('Audio context initialized', 'success');
+                }
+                return true;
+            } catch (error) {
+                addLog(`ERROR: ${error.message}`, 'error');
+                return false;
+            }
+        }
+
+        // Generate a tone at specified frequency for specified duration
+        function generateTone(frequency, duration, startTime) {
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+
+            oscillator.type = 'sine';
+            oscillator.frequency.setValueAtTime(frequency, startTime);
+
+            // Envelope to reduce clicking
+            gainNode.gain.setValueAtTime(0, startTime);
+            gainNode.gain.linearRampToValueAtTime(0.3, startTime + 0.005); // 5ms attack
+            gainNode.gain.setValueAtTime(0.3, startTime + duration - 0.005);
+            gainNode.gain.linearRampToValueAtTime(0, startTime + duration); // 5ms release
+
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+
+            oscillator.start(startTime);
+            oscillator.stop(startTime + duration);
+
+            return duration;
+        }
+
+        // Encode and send a complete message
+        async function sendMessage(commandBits) {
+            const fullMessage = START_MARKER + commandBits + END_MARKER;
+            addLog(`Encoding message: ${fullMessage}`, 'info');
+            addLog(`Binary breakdown: Start(${START_MARKER}) + Cmd(${commandBits}) + End(${END_MARKER})`, 'info');
+
+            let currentTime = audioContext.currentTime + 0.1; // Start after 100ms
+
+            // Send each bit
+            for (let i = 0; i < fullMessage.length; i++) {
+                const bit = fullMessage[i];
+                const frequency = bit === '1' ? FREQ_ONE : FREQ_ZERO;
+
+                // Generate tone for this bit
+                generateTone(frequency, BIT_DURATION, currentTime);
+                currentTime += BIT_DURATION;
+
+                // Add silence between bits
+                currentTime += SILENCE_DURATION;
+            }
+
+            addLog(`Transmitting ${fullMessage.length} bits...`, 'info');
+
+            // Calculate total duration
+            const totalDuration = (fullMessage.length * (BIT_DURATION + SILENCE_DURATION) + 0.2) * 1000;
+
+            // Wait for transmission to complete
+            await new Promise(resolve => setTimeout(resolve, totalDuration));
+
+            addLog(`Transmission complete (${totalDuration.toFixed(0)}ms)`, 'success');
+        }
+
+        // Send command function
+        async function sendCommand(commandId) {
+            addLog(`Button ${commandId} clicked`, 'info');
+
+            if (isSending) {
+                addLog('Already sending a command, please wait', 'error');
+                return;
+            }
+
+            // Initialize audio context if needed
+            if (!initAudioContext()) {
+                return;
+            }
+
+            const commandBits = COMMANDS[commandId];
+            if (!commandBits) {
+                addLog(`Invalid command ID: ${commandId}`, 'error');
+                return;
+            }
+
+            isSending = true;
+
+            // Update UI
+            const button = event.target.closest('.beacon-button');
+            const status = document.getElementById('status');
+
+            button.classList.add('sending');
+            status.className = 'status-active';
+            status.textContent = '📡 Sending command...';
+
+            try {
+                addLog(`Sending command ${commandId} (${commandBits})`, 'info');
+                addLog(`Audio context state: ${audioContext.state}`, 'info');
+
+                // Resume audio context if needed
+                if (audioContext.state === 'suspended') {
+                    addLog('Resuming audio context...', 'info');
+                    await audioContext.resume();
+                }
+
+                // Send the encoded message
+                await sendMessage(commandBits);
+
+                // Success feedback
+                status.textContent = '✅ Command sent successfully!';
+                addLog('✅ Command sent successfully!', 'success');
+
+                // Reset after 2 seconds
+                setTimeout(() => {
+                    status.className = 'status-idle';
+                    status.textContent = 'Tap a button to send a command';
+                }, 2000);
+
+            } catch (error) {
+                addLog(`ERROR sending command: ${error.message}`, 'error');
+                addLog(`Error stack: ${error.stack}`, 'error');
+                status.className = 'status-idle';
+                status.textContent = '❌ Error sending command';
+
+                setTimeout(() => {
+                    status.textContent = 'Tap a button to send a command';
+                }, 2000);
+            } finally {
+                button.classList.remove('sending');
+                isSending = false;
+            }
+        }
+
+        // Log page load
+        window.addEventListener('DOMContentLoaded', () => {
+            addLog('🚀 Sound Beacon Controller DEBUG loaded', 'success');
+            addLog('Click "RUN DIAGNOSTICS" to test your device', 'info');
+        });
+
+        // Log any errors
+        window.addEventListener('error', (event) => {
+            addLog(`UNCAUGHT ERROR: ${event.message}`, 'error');
+        });
+    </script>
+</body>
+</html>
